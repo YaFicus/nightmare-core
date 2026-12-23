@@ -1,6 +1,6 @@
 # Nightmare Core (Cross Userbot) — Stock Distribution
 
-Чистая production-сборка модульного Telegram-юзербота **Nightmare Core (Cross Userbot)** на базе `Telethon`, подготовленная для headless-развертывания в Docker и бесшовной интеграции с **LumiHost** в формате запуска `Hikka` (`python3 -m nightmare`).
+Чистая production-сборка модульного Telegram-юзербота **Nightmare Core (Cross Userbot)** на базе `Telethon`, подготовленная для headless-развертывания в Docker, Linux и облачных хостингах (`python3 -m nightmare`).
 
 Автор ядра: `@yaficus`
 
@@ -17,9 +17,9 @@
 
 ---
 
-## Быстрый старт (LumiHost / Linux / Docker)
+## Быстрый старт (Linux / Docker / VPS)
 
-### 1. Через установщик `install.sh` (как в Hikka)
+### 1. Через установщик `install.sh`
 
 ```bash
 chmod +x install.sh
@@ -106,7 +106,7 @@ docker run -d \
 
 ---
 
-## Переменные окружения (LumiHost / Docker)
+## Переменные окружения (Docker / VPS)
 
 Скопируйте `.env.example` в `.env` или передайте переменные напрямую в контейнер:
 
