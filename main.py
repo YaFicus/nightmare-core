@@ -649,9 +649,17 @@ def run_from_cli(argv=None):
     args = parse_cli_args(argv)
     START_TS = time.time()
 
+    in_container = (
+        os.getenv("LUMIHOST", "").strip().lower() in ("true", "1", "yes")
+        or os.getenv("DOCKER", "").strip().lower() in ("true", "1", "yes")
+        or os.path.exists("/.dockerenv")
+    )
+
     if args.data_root:
         DATA_ROOT = os.path.abspath(os.path.expanduser(args.data_root))
         os.makedirs(DATA_ROOT, exist_ok=True)
+    elif in_container and os.path.isdir("/data"):
+        DATA_ROOT = "/data"
     else:
         DATA_ROOT = BASE_DIR
 
@@ -706,7 +714,16 @@ def run_from_cli(argv=None):
         client_kwargs["connection"] = ConnectionTcpObfuscated
         print("[INFO] Direct connection mode (TcpObfuscated).", flush=True)
 
-    session_raw = args.session if args.session else os.getenv("SESSION", "nightmare_session")
+    session_raw = args.session if args.session else os.getenv("SESSION", "").strip()
+    if not session_raw:
+        # Auto-discover existing user .session in DATA_ROOT (e.g. LumiHost /data/*.session)
+        candidates = [
+            f for f in sorted(glob.glob(os.path.join(DATA_ROOT, "*.session")))
+            if os.path.basename(f) != "bot_session.session"
+        ]
+        session_raw = candidates[0] if candidates else "nightmare_session"
+        if candidates:
+            print(f"[INFO] Auto-detected session file: {os.path.basename(session_raw)}", flush=True)
     session_obj = _resolve_session(session_raw, DATA_ROOT)
     bot_session_path = os.path.join(DATA_ROOT, "bot_session")
 
@@ -727,11 +744,11 @@ def run_from_cli(argv=None):
     _harden_sqlite_session(bot, "bot_session")
     app.bot = None
 
-    # Resolve web panel port (--port overrides SERVER_PORT / PORT)
+    # Resolve web panel port (--port overrides SERVER_PORT / PORT; default 8080 inside LumiHost/Docker)
     if args.port is not None:
         web_port = args.port
     else:
-        port_raw = os.getenv("SERVER_PORT") or os.getenv("PORT") or "0"
+        port_raw = os.getenv("SERVER_PORT") or os.getenv("PORT") or ("8080" if in_container else "0")
         web_port = int(port_raw) if str(port_raw).isdigit() else 0
 
     print("=" * 48, flush=True)

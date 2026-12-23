@@ -1,6 +1,9 @@
 FROM python:3.12-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
+ENV DOCKER=true \
+    LUMIHOST=true \
+    GIT_PYTHON_REFRESH=quiet \
+    PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
@@ -13,10 +16,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-RUN pip install --upgrade pip && pip install -r requirements.txt
+RUN pip install --no-warn-script-location --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN mkdir -p /app/modules
+EXPOSE 8080
+RUN mkdir -p /data /app/modules
 
-CMD ["python", "-u", "-m", "nightmare"]
+CMD ["python3", "-u", "-m", "nightmare"]
