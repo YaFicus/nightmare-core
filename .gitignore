@@ -1,0 +1,22 @@
+# Environment & secrets
+.env
+bot_token.txt
+.restart_msg
+
+# Telethon sessions
+*.session
+*.session-journal
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Runtime data & configs
+cache/
+spy_media/
+config.json
+spy_config.json
+*.json
